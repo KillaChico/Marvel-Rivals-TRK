@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marvel Rivals Visual Tracker</title>
+  <link rel="icon" type="image/svg+xml" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23060911'/%3E%3Cg transform='translate(20,28) scale(0.777)'%3E%3Cpolygon points='16,84 54,72 41,126 84,113 13,154' fill='%23f8fafc'/%3E%3Cpolygon points='164,26 126,38 139,92 96,105 167,64' fill='%23f8fafc'/%3E%3Cpolygon points='26,28 89,28 135,96 96,96 54,58 98,58 34,28' fill='%23f4c827'/%3E%3Cpolygon points='46,74 96,74 152,152 88,152 46,96 92,96' fill='%23f4c827'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23060911'/%3E%3Cg transform='translate(20,28) scale(0.777)'%3E%3Cpolygon points='16,84 54,72 41,126 84,113 13,154' fill='%23f8fafc'/%3E%3Cpolygon points='164,26 126,38 139,92 96,105 167,64' fill='%23f8fafc'/%3E%3Cpolygon points='26,28 89,28 135,96 96,96 54,58 98,58 34,28' fill='%23f4c827'/%3E%3Cpolygon points='46,74 96,74 152,152 88,152 46,96 92,96' fill='%23f4c827'/%3E%3C/g%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Chakra Petch', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #060911;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .glass-header {
+      background: rgba(6, 9, 17, 0.78);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .hero-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(9, 13, 24, 0.98) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .hero-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.45);
+      box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.75);
+    }
+    .hero-name-white {
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.9);
+    }
+    .tap-btn:active {
+      transform: scale(0.95);
+    }
+    @keyframes flashWin {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      100% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
+    }
+    @keyframes flashLoss {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+      100% { box-shadow: 0 0 0 14px rgba(244, 63, 94, 0); }
+    }
+    .flash-win { animation: flashWin 0.45s ease-out; }
+    .flash-loss { animation: flashLoss 0.45s ease-out; }
+    @keyframes flameFlicker {
+      0%, 100% { transform: scaleY(1) scaleX(1) translateY(0) skewX(0deg); }
+      20% { transform: scaleY(1.14) scaleX(0.92) translateY(-1px) skewX(-3deg); }
+      45% { transform: scaleY(0.9) scaleX(1.07) translateY(0.5px) skewX(3deg); }
+      70% { transform: scaleY(1.1) scaleX(0.95) translateY(-0.5px) skewX(-2deg); }
+    }
+    @keyframes flameInnerPulse {
+      0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.95; }
+      35% { transform: scaleY(0.84) scaleX(1.12); opacity: 1; }
+      65% { transform: scaleY(1.12) scaleX(0.88); opacity: 0.85; }
+    }
+    @keyframes flameGlowPulse {
+      0%, 100% { opacity: 0.9; }
+      50% { opacity: 1; }
+    }
+    .flame-svg {
+      display: inline-block;
+      transform-origin: center bottom;
+      animation: flameFlicker 0.72s ease-in-out infinite, flameGlowPulse 1.1s ease-in-out infinite;
+    }
+    .flame-inner {
+      transform-origin: center bottom;
+      animation: flameInnerPulse 0.48s ease-in-out infinite;
+    }
+    .flame-yellow { color: #facc15; filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.9)); }
+    .flame-orange { color: #f97316; filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.95)); }
+    .flame-red { color: #ef4444; filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.95)); }
+    .flame-lightblue { color: #38bdf8; filter: drop-shadow(0 0 7px rgba(56, 189, 248, 1)); }
+    .flame-blue { color: #2563eb; filter: drop-shadow(0 0 7px rgba(37, 99, 235, 1)); }
+    .flame-purple { color: #a855f7; filter: drop-shadow(0 0 8px rgba(168, 85, 247, 1)); }
+    .flame-bw { filter: drop-shadow(0 0 8px rgba(255, 255, 255, 1)); }
+  </style>
+</head>
+<body class="min-h-screen bg-[#060911] text-slate-100">
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 glass-header">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="headerLogoContainer" class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-rose-500/20 shrink-0 overflow-hidden cursor-pointer border border-white/10" title="Open Profile"></div>
+        <div class="truncate">
+          <h1 class="font-display font-bold text-lg sm:text-xl tracking-wide leading-none text-white truncate">
+            RIVALS <span class="text-amber-400">TRACKER</span>
+          </h1>
+          <p id="headerSubtitle" class="text-[11px] text-slate-400 font-medium leading-tight mt-0.5">Season 11.5 • 56 Heroes</p>
+          <div id="headerProfileMeta" class="hidden items-center gap-1.5 text-[10px] font-semibold leading-tight mt-0.5 truncate">
+            <span id="headerUsernameLabel" class="text-white truncate"></span>
+            <span class="text-slate-600">•</span>
+            <img id="headerRankShield" src="" alt="" class="hidden w-3.5 h-3.5 object-contain shrink-0" />
+            <span id="headerRankLabel" class="text-amber-300 truncate">Unranked</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openProfileBtn" type="button" class="tap-btn flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-white transition">
+          <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="headerProfileBtnText" class="max-w-[90px] truncate">Profile</span>
+        </button>
+        <button id="openSettingsBtn" type="button" class="tap-btn flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 transition">
+          <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0-.33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="hidden sm:inline">Settings</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4">
+    <!-- Dashboard Summary -->
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+      <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Wins</div>
+        <div id="statWins" class="font-display text-2xl font-bold text-emerald-400 mt-0.5">0</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Losses</div>
+        <div id="statLosses" class="font-display text-2xl font-bold text-rose-400 mt-0.5">0</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Matches</div>
+        <div id="statTotal" class="font-display text-2xl font-bold text-white mt-0.5">0</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Win Rate</div>
+        <div id="statWinRate" class="font-display text-2xl font-bold text-sky-400 mt-0.5">—</div>
+      </div>
+      <div class="col-span-2 sm:col-span-1 p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Best Hero</div>
+        <div id="statBestHero" class="font-display text-lg font-bold text-amber-400 truncate mt-1">None yet</div>
+      </div>
+    </section>
+
+    <!-- Search, Role Filters & Controls -->
+    <section class="space-y-3">
+      <div class="flex flex-col md:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <input id="searchInput" type="text" placeholder="Search heroes..." class="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/60" />
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold">✕</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="sortSelect" class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 text-xs sm:text-sm text-slate-200 font-medium focus:outline-none focus:ring-2 focus:ring-sky-500/60">
+            <option value="name">Sort: Name (A–Z)</option>
+            <option value="favorites">Sort: Favorites First</option>
+            <option value="streak">Sort: Win Streak</option>
+            <option value="winrate">Sort: Win Rate</option>
+            <option value="played">Sort: Most Played</option>
+            <option value="wins">Sort: Most Wins</option>
+          </select>
+          <button id="playedOnlyBtn" type="button" class="tap-btn flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-300 transition">
+            <span id="playedOnlyDot" class="w-2 h-2 rounded-full bg-slate-500 transition"></span>
+            Played Only
+          </button>
+          <button id="favoritesOnlyBtn" type="button" class="tap-btn flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-300 transition">
+            <span id="favoritesOnlyDot" class="w-2 h-2 rounded-full bg-slate-500 transition"></span>
+            Favorites
+          </button>
+        </div>
+      </div>
+      <div id="roleFilters" class="flex flex-wrap gap-1.5"></div>
+    </section>
+
+    <!-- Hero Grid -->
+    <section>
+      <div id="heroGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
+      <div id="emptyState" class="hidden text-center py-14 space-y-3">
+        <p class="text-slate-400 text-sm">No heroes match your current filters.</p>
+        <button id="resetFiltersBtn" type="button" class="tap-btn px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Reset Filters</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hidden File Inputs -->
+  <input id="portraitUploadInput" type="file" accept="image/*" class="hidden" />
+  <input id="skinUploadInput" type="file" accept="image/*" class="hidden" />
+  <input id="fullBodyUploadInput" type="file" accept="image/*" class="hidden" />
+  <input id="avatarUploadInput" type="file" accept="image/*" class="hidden" />
+  <input id="rankShieldUploadInput" type="file" accept="image/*" class="hidden" />
+  <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+
+  <!-- Skins & Wardrobe Modal -->
+  <div id="skinsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-lg rounded-2xl bg-[#0d1424] border border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 id="skinsModalTitle" class="font-display font-bold text-lg text-white">Hero Skins</h2>
+          <p class="text-[11px] text-slate-400">Add owned skins and tap one to view full body, rarity & price</p>
+        </div>
+        <button id="closeSkinsModalBtn" type="button" class="p-1.5 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Add Owned Skin</div>
+          <div class="flex gap-2">
+            <input id="newSkinNameInput" type="text" placeholder="Skin name (e.g., Peach Momoko)" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/60" />
+            <button id="addSkinPhotoBtn" type="button" class="tap-btn px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shrink-0">+ Photo</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="newSkinRaritySelect" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500/60">
+              <option value="Common">Rarity: Common</option>
+              <option value="Rare">Rarity: Rare</option>
+              <option value="Epic" selected>Rarity: Epic</option>
+              <option value="Legendary">Rarity: Legendary</option>
+              <option value="Mythic">Rarity: Mythic</option>
+            </select>
+            <input id="newSkinPriceInput" type="text" placeholder="Price (e.g., 1600 Units)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/60" />
+          </div>
+          <button id="uploadDefaultPortraitBtn" type="button" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+            Update Base / Default Portrait
+          </button>
+        </div>
+        <div id="skinsList" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skin Full-Body Viewer Modal -->
+  <div id="skinViewerModal" class="hidden fixed inset-0 z-[55] bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="w-full max-w-md rounded-2xl bg-[#0d1424] border border-slate-700/80 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="viewerSkinTitle" class="font-display font-bold text-base text-white truncate">Skin Name</h3>
+          <p id="viewerSkinHero" class="text-[11px] text-slate-400 truncate">Hero</p>
+        </div>
+        <button id="closeSkinViewerBtn" type="button" class="p-1.5 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white shrink-0">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3.5">
+        <div id="viewerImageFrame" class="relative w-full min-h-[220px] max-h-[62vh] rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+          <img id="viewerFullBodyImg" src="" alt="Full body skin" class="w-full h-auto max-h-[62vh] object-contain" />
+          <div id="viewerMissingBodyNotice" class="hidden px-4 text-center space-y-2">
+            <div class="text-xs font-semibold text-slate-400">No wide full-body image added yet</div>
+            <button id="uploadFullBodyEmptyBtn" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">+ Upload Full Body</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Rarity</div>
+            <div id="viewerRarityBadge" class="mt-1 inline-flex px-2 py-0.5 rounded-md text-xs font-extrabold border">Epic</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Price</div>
+            <div id="viewerPriceText" class="mt-1 font-display text-sm font-bold text-amber-300 truncate">—</div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Edit Details</div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="viewerRaritySelect" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500/60">
+              <option value="Common">Common</option>
+              <option value="Rare">Rare</option>
+              <option value="Epic">Epic</option>
+              <option value="Legendary">Legendary</option>
+              <option value="Mythic">Mythic</option>
+            </select>
+            <input id="viewerPriceInput" type="text" placeholder="Price (e.g., 2200 Units)" class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/60" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="uploadFullBodyBtn" type="button" class="tap-btn py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300">Full-Body Pic</button>
+            <button id="saveViewerDetailsBtn" type="button" class="tap-btn py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950">Save Details</button>
+          </div>
+        </div>
+
+        <button id="equipViewerSkinBtn" type="button" class="tap-btn w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">Equip on Hero Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-lg rounded-2xl bg-[#0d1424] border border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="font-display font-bold text-lg text-white">Player Profile</h2>
+        <button id="closeProfileModalBtn" type="button" class="p-1.5 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div id="profileAvatarPreview" class="w-16 h-16 rounded-2xl bg-slate-800 overflow-hidden shrink-0 flex items-center justify-center border border-white/10"></div>
+          <div class="flex-1 space-y-2 min-w-0">
+            <input id="profileUsernameInput" type="text" placeholder="Username" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/60" />
+            <div id="profileRankDisplay" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/90 border border-slate-800 text-xs font-semibold text-amber-300 w-fit max-w-full">
+              <img id="profileRankShield" src="" alt="" class="hidden w-4 h-4 object-contain shrink-0" />
+              <span id="profileRankText" class="truncate">Unranked</span>
+            </div>
+            <div class="flex gap-2">
+              <button id="uploadAvatarBtn" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">Change Pic</button>
+              <button id="saveProfileBtn" type="button" class="tap-btn px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Top 5 Heroes</h3>
+          <div id="profileTop5List" class="space-y-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400">Role Breakdown</h3>
+          <div id="profileRoleBreakdown" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Match History</h3>
+            <button id="clearMatchHistoryBtn" type="button" class="text-[10px] font-semibold text-slate-400 hover:text-rose-400 transition">Clear Log</button>
+          </div>
+          <div id="profileMatchHistory" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-lg rounded-2xl bg-[#0d1424] border border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="font-display font-bold text-lg text-white">Settings</h2>
+        <button id="closeSettingsModalBtn" type="button" class="p-1.5 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <div class="px-4 pt-3 flex gap-2 border-b border-slate-800 pb-3">
+        <button id="tabBackupBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Backup & Reset</button>
+        <button id="tabUpdatesBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Manual Updates</button>
+        <button id="tabAdminBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Admin</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div id="tabBackupPanel" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="exportJsonBtn" type="button" class="tap-btn py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Export Backup (JSON)</button>
+            <button id="importJsonBtn" type="button" class="tap-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">Import Backup</button>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-950/30 border border-rose-500/30 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-rose-300">Reset All Stats</div>
+              <div class="text-[11px] text-slate-400">Keeps all uploaded images, skins & profile</div>
+            </div>
+            <button id="resetStatsBtn" type="button" class="tap-btn px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shrink-0">Reset</button>
+          </div>
+        </div>
+
+        <div id="tabUpdatesPanel" class="hidden space-y-3.5">
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+            <label for="seasonInput" class="block text-xs font-bold uppercase tracking-wider text-amber-400">Change Season</label>
+            <div class="flex gap-2">
+              <input id="seasonInput" type="text" placeholder="e.g., Season 12" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/60" />
+              <button id="saveSeasonBtn" type="button" class="tap-btn px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Save</button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Main Tab Showcase</div>
+              <div id="showcaseModeLabel" class="text-[11px] text-slate-400">Currently showing: Equipped Skins</div>
+            </div>
+            <button id="swapAllShowcaseBtn" type="button" class="tap-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">Swap All</button>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Add Heroes</div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="newHeroNameInput" type="text" placeholder="Hero name" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500/60" />
+              <select id="newHeroRoleSelect" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                <option value="Duelist">Duelist</option>
+                <option value="Vanguard">Vanguard</option>
+                <option value="Strategist">Strategist</option>
+                <option value="Multi-Role">Multi-Role</option>
+              </select>
+              <button id="addHeroBtn" type="button" class="tap-btn px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shrink-0">+ Add</button>
+            </div>
+            <div id="customHeroesList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-rose-400">Delete Heroes</div>
+              <input id="deleteHeroSearchInput" type="text" placeholder="Filter heroes..." class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+            </div>
+            <div id="deleteHeroesList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <div id="tabAdminPanel" class="hidden space-y-3.5">
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-purple-400">Competitive Rank &amp; Placement</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <label for="rankTierSelect" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Rank Tier</label>
+                <select id="rankTierSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-purple-500/60"></select>
+              </div>
+              <div class="space-y-1">
+                <label for="rankInput" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Leaderboard #N (Optional)</label>
+                <input id="rankInput" type="text" placeholder="e.g., #1120" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-purple-500/60" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div class="flex items-center gap-2 min-w-0 text-xs text-slate-300">
+                <img id="adminSelectedRankShield" src="" alt="" class="hidden w-5 h-5 object-contain shrink-0" />
+                <span id="adminSelectedRankPreview" class="truncate font-semibold text-amber-300">Unranked</span>
+              </div>
+              <button id="saveRankBtn" type="button" class="tap-btn px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold shrink-0">Save Rank</button>
+            </div>
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Rank Shields (Upload Manually)</span>
+                <span class="text-[10px] text-slate-400">Tap a tier to select or import shield</span>
+              </div>
+              <div id="rankTiersList" class="max-h-60 overflow-y-auto divide-y divide-slate-800/80 rounded-xl bg-slate-950 border border-slate-800"></div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Role Images</div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="p-2 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center gap-1.5">
+                <div id="roleImgPreview_Vanguard" class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden flex items-center justify-center text-[10px] text-slate-500">None</div>
+                <div class="text-[11px] font-bold text-white">Vanguard</div>
+                <button data-role-upload="Vanguard" data-slot="0" type="button" class="tap-btn w-full py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-sky-300">Import</button>
+              </div>
+              <div class="p-2 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center gap-1.5">
+                <div id="roleImgPreview_Duelist" class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden flex items-center justify-center text-[10px] text-slate-500">None</div>
+                <div class="text-[11px] font-bold text-white">Duelist</div>
+                <button data-role-upload="Duelist" data-slot="0" type="button" class="tap-btn w-full py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-sky-300">Import</button>
+              </div>
+              <div class="p-2 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center gap-1.5">
+                <div id="roleImgPreview_Strategist" class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden flex items-center justify-center text-[10px] text-slate-500">None</div>
+                <div class="text-[11px] font-bold text-white">Strategist</div>
+                <button data-role-upload="Strategist" data-slot="0" type="button" class="tap-btn w-full py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-sky-300">Import</button>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+              <div class="text-[11px] font-bold text-white">Multi-Role (Up to 3 Images)</div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col items-center gap-1">
+                  <div id="roleImgPreview_MultiRole_0" class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden flex items-center justify-center text-[10px] text-slate-500">1</div>
+                  <button data-role-upload="Multi-Role" data-slot="0" type="button" class="tap-btn w-full py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-sky-300">Img 1</button>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                  <div id="roleImgPreview_MultiRole_1" class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden flex items-center justify-center text-[10px] text-slate-500">2</div>
+                  <button data-role-upload="Multi-Role" data-slot="1" type="button" class="tap-btn w-full py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-sky-300">Img 2</button>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                  <div id="roleImgPreview_MultiRole_2" class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden flex items-center justify-center text-[10px] text-slate-500">3</div>
+                  <button data-role-upload="Multi-Role" data-slot="2" type="button" class="tap-btn w-full py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-sky-300">Img 3</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Bar -->
+  <div id="toastBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-slate-700 shadow-2xl flex items-center gap-3 text-xs font-semibold text-white">
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" type="button" class="hidden px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 font-bold">Undo</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY_STATS = 'mr_tracker_stats_v11_5';
+    const STORAGE_KEY_IMAGES = 'mr_tracker_images_v11_5';
+    const STORAGE_KEY_SKINS = 'mr_tracker_skins_v11_5';
+    const STORAGE_KEY_SEASON = 'mr_tracker_season_v11_5';
+    const STORAGE_KEY_CUSTOM_HEROES = 'mr_tracker_custom_heroes_v11_5';
+    const STORAGE_KEY_PROFILE = 'mr_tracker_profile_v11_5';
+    const STORAGE_KEY_FAVORITES = 'mr_tracker_favorites_v11_5';
+    const STORAGE_KEY_HISTORY = 'mr_tracker_history_v11_5';
+    const STORAGE_KEY_SHOWCASE_MODE = 'mr_tracker_showcase_mode_v11_5';
+    const STORAGE_KEY_ROLE_IMAGES = 'mr_tracker_role_images_v11_5';
+    const STORAGE_KEY_DELETED_HEROES = 'mr_tracker_deleted_heroes_v11_5';
+    const STORAGE_KEY_RANK_SHIELDS = 'mr_tracker_rank_shields_v11_5';
+    const RANK_TIERS = [
+      'Unranked',
+      'Bronze III', 'Bronze II', 'Bronze I',
+      'Silver III', 'Silver II', 'Silver I',
+      'Gold III', 'Gold II', 'Gold I',
+      'Platinum III', 'Platinum II', 'Platinum I',
+      'Diamond III', 'Diamond II', 'Diamond I',
+      'Grandmaster III', 'Grandmaster II', 'Grandmaster I',
+      'Celestial III', 'Celestial II', 'Celestial I',
+      'Eternity', 'One Above All',
+    ];
+    const DEFAULT_LOGO_SVG = `<svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 4.5l2.2 4.46 4.92.71-3.56 3.47.84 4.9L12 17.73l-4.4 2.31.84-4.9-3.56-3.47 4.92-.71L12 6.5z"/></svg>`;
+
+    const BASE_ROSTER = [
+      // Vanguards (15)
+      { id: 'angela', name: 'Angela', role: 'Vanguard', c1: '#f97316', c2: '#7c2d12', tag: 'ANG' },
+      { id: 'captain-america', name: 'Captain America', role: 'Vanguard', c1: '#2563eb', c2: '#1e3a8a', tag: 'CAP' },
+      { id: 'devil-dinosaur', name: 'Devil Dinosaur', role: 'Vanguard', c1: '#dc2626', c2: '#7f1d1d', tag: 'DEV' },
+      { id: 'doctor-strange', name: 'Doctor Strange', role: 'Vanguard', c1: '#f59e0b', c2: '#7f1d1d', tag: 'STR' },
+      { id: 'dracula', name: 'Dracula', role: 'Vanguard', c1: '#7f1d1d', c2: '#09090b', tag: 'DRC' },
+      { id: 'emma-frost', name: 'Emma Frost', role: 'Vanguard', c1: '#e0f2fe', c2: '#0284c7', tag: 'EMM' },
+      { id: 'groot', name: 'Groot', role: 'Vanguard', c1: '#65a30d', c2: '#365314', tag: 'GRT' },
+      { id: 'hulk', name: 'Bruce Banner', role: 'Vanguard', c1: '#22c55e', c2: '#14532d', tag: 'BRUC' },
+      { id: 'magneto', name: 'Magneto', role: 'Vanguard', c1: '#9333ea', c2: '#7f1d1d', tag: 'MAG' },
+      { id: 'peni-parker', name: 'Peni Parker', role: 'Vanguard', c1: '#ec4899', c2: '#831843', tag: 'PENI' },
+      { id: 'rogue', name: 'Rogue', role: 'Vanguard', c1: '#16a34a', c2: '#ca8a04', tag: 'ROG' },
+      { id: 'the-hood', name: 'The Hood', role: 'Vanguard', c1: '#991b1b', c2: '#1f2937', tag: 'HOOD' },
+      { id: 'the-thing', name: 'The Thing', role: 'Vanguard', c1: '#f97316', c2: '#7c2d12', tag: 'THG' },
+      { id: 'thor', name: 'Thor', role: 'Vanguard', c1: '#3b82f6', c2: '#1e293b', tag: 'THOR' },
+      { id: 'venom', name: 'Venom', role: 'Vanguard', c1: '#334155', c2: '#09090b', tag: 'VNM' },
+
+      // Duelists (27)
+      { id: 'black-cat', name: 'Black Cat', role: 'Duelist', c1: '#475569', c2: '#0f172a', tag: 'CAT' },
+      { id: 'black-panther', name: 'Black Panther', role: 'Duelist', c1: '#6366f1', c2: '#1e1b4b', tag: 'BP' },
+      { id: 'black-widow', name: 'Black Widow', role: 'Duelist', c1: '#ef4444', c2: '#450a0a', tag: 'BW' },
+      { id: 'blade', name: 'Blade', role: 'Duelist', c1: '#dc2626', c2: '#18181b', tag: 'BLD' },
+      { id: 'cyclops', name: 'Cyclops', role: 'Duelist', c1: '#ef4444', c2: '#1d4ed8', tag: 'CYC' },
+      { id: 'daredevil', name: 'Daredevil', role: 'Duelist', c1: '#b91c1c', c2: '#450a0a', tag: 'DD' },
+      { id: 'elsa-bloodstone', name: 'Elsa Bloodstone', role: 'Duelist', c1: '#e11d48', c2: '#450a0a', tag: 'ELS' },
+      { id: 'gorr', name: 'Gorr The God Butcher', role: 'Duelist', c1: '#94a3b8', c2: '#0f172a', tag: 'GOR' },
+      { id: 'hawkeye', name: 'Hawkeye', role: 'Duelist', c1: '#7c3aed', c2: '#2e1065', tag: 'HWK' },
+      { id: 'hela', name: 'Hela', role: 'Duelist', c1: '#10b981', c2: '#064e3b', tag: 'HEL' },
+      { id: 'human-torch', name: 'Human Torch', role: 'Duelist', c1: '#f97316', c2: '#9a3412', tag: 'HT' },
+      { id: 'iron-fist', name: 'Iron Fist', role: 'Duelist', c1: '#84cc16', c2: '#3f6212', tag: 'IF' },
+      { id: 'iron-man', name: 'Iron Man', role: 'Duelist', c1: '#ef4444', c2: '#b45309', tag: 'IM' },
+      { id: 'magik', name: 'Magik', role: 'Duelist', c1: '#a855f7', c2: '#581c87', tag: 'MGK' },
+      { id: 'mister-fantastic', name: 'Mister Fantastic', role: 'Duelist', c1: '#3b82f6', c2: '#1e3a8a', tag: 'MF' },
+      { id: 'moon-knight', name: 'Moon Knight', role: 'Duelist', c1: '#cbd5e1', c2: '#334155', tag: 'MK' },
+      { id: 'namor', name: 'Namor', role: 'Duelist', c1: '#0284c7', c2: '#0c4a6e', tag: 'NMR' },
+      { id: 'jean-grey', name: 'Phoenix', role: 'Duelist', c1: '#f59e0b', c2: '#991b1b', tag: 'PHX' },
+      { id: 'psylocke', name: 'Psylocke', role: 'Duelist', c1: '#c026d3', c2: '#4a044e', tag: 'PSY' },
+      { id: 'scarlet-witch', name: 'Scarlet Witch', role: 'Duelist', c1: '#e11d48', c2: '#4c0519', tag: 'SW' },
+      { id: 'spider-man', name: 'Spider-Man', role: 'Duelist', c1: '#ef4444', c2: '#1d4ed8', tag: 'SPDY' },
+      { id: 'squirrel-girl', name: 'Squirrel Girl', role: 'Duelist', c1: '#b45309', c2: '#451a03', tag: 'SG' },
+      { id: 'star-lord', name: 'Star-Lord', role: 'Duelist', c1: '#f59e0b', c2: '#7c2d12', tag: 'SL' },
+      { id: 'storm', name: 'Storm', role: 'Duelist', c1: '#94a3b8', c2: '#1e293b', tag: 'STM' },
+      { id: 'punisher', name: 'The Punisher', role: 'Duelist', c1: '#64748b', c2: '#0f172a', tag: 'PUN' },
+      { id: 'winter-soldier', name: 'Winter Soldier', role: 'Duelist', c1: '#475569', c2: '#1e293b', tag: 'WS' },
+      { id: 'wolverine', name: 'Wolverine', role: 'Duelist', c1: '#eab308', c2: '#1e3a8a', tag: 'WLV' },
+
+      // Strategists (13)
+      { id: 'adam-warlock', name: 'Adam Warlock', role: 'Strategist', c1: '#eab308', c2: '#713f12', tag: 'ADM' },
+      { id: 'cloak-dagger', name: 'Cloak & Dagger', role: 'Strategist', c1: '#0ea5e9', c2: '#1e1b4b', tag: 'C&D' },
+      { id: 'gambit', name: 'Gambit', role: 'Strategist', c1: '#d946ef', c2: '#4a044e', tag: 'GMB' },
+      { id: 'invisible-woman', name: 'Invisible Woman', role: 'Strategist', c1: '#38bdf8', c2: '#0c4a6e', tag: 'IW' },
+      { id: 'jeff', name: 'Jeff The Land Shark', role: 'Strategist', c1: '#38bdf8', c2: '#1d4ed8', tag: 'JEFF' },
+      { id: 'jubilee', name: 'Jubilee', role: 'Strategist', c1: '#ec4899', c2: '#eab308', tag: 'JUB' },
+      { id: 'loki', name: 'Loki', role: 'Strategist', c1: '#10b981', c2: '#065f46', tag: 'LOKI' },
+      { id: 'luna-snow', name: 'Luna Snow', role: 'Strategist', c1: '#06b6d4', c2: '#1e3a8a', tag: 'LUNA' },
+      { id: 'mantis', name: 'Mantis', role: 'Strategist', c1: '#4ade80', c2: '#14532d', tag: 'MNT' },
+      { id: 'nightcrawler', name: 'Nightcrawler', role: 'Strategist', c1: '#4f46e5', c2: '#1e1b4b', tag: 'NC' },
+      { id: 'rocket', name: 'Rocket Raccoon', role: 'Strategist', c1: '#d97706', c2: '#451a03', tag: 'RCK' },
+      { id: 'ultron', name: 'Ultron', role: 'Strategist', c1: '#dc2626', c2: '#334155', tag: 'ULT' },
+      { id: 'white-fox', name: 'White Fox', role: 'Strategist', c1: '#f8fafc', c2: '#0284c7', tag: 'WF' },
+
+      // Multi-Role (1)
+      { id: 'deadpool', name: 'Deadpool', role: 'Multi-Role', c1: '#dc2626', c2: '#09090b', tag: 'DP' },
+    ].sort((a, b) => a.name.localeCompare(b.name));
+
+    let ROSTER = [];
+    let customHeroes = [];
+    let deletedHeroIds = [];
+    let stats = {};
+    let images = {};
+    let skins = {};
+    let profile = { username: '', rank: 'Unranked', rankTier: 'Unranked', rankNumber: '', avatar: null };
+    let rankShields = {};
+    let pendingRankShieldTier = null;
+    let favorites = [];
+    let matchHistory = [];
+    let seasonLabel = 'Season 11.5';
+    let showcaseMode = 'equipped';
+    let roleImages = { Vanguard: null, Duelist: null, Strategist: null, 'Multi-Role': [null, null, null] };
+
+    let activeRole = 'All';
+    let searchQuery = '';
+    let sortBy = 'name';
+    let playedOnly = false;
+    let favoritesOnly = false;
+
+    let activeSkinsHeroId = null;
+    let activeViewerSkinId = null;
+    let pendingDeleteSkinId = null;
+    let pendingDeleteHeroId = null;
+    let pendingSkinName = '';
+    let pendingSkinRarity = 'Epic';
+    let pendingSkinPrice = '';
+    let pendingRoleUpload = { role: null, slot: 0 };
+    let uploadMode = null;
+    let toastTimer = null;
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSave(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+        return true;
+      } catch (e) {
+        showToast('Storage full — try a smaller image');
+        return false;
+      }
+    }
+
+    function showToast(msg, onUndo) {
+      const bar = document.getElementById('toastBar');
+      const text = document.getElementById('toastText');
+      const undoBtn = document.getElementById('toastUndoBtn');
+      if (!bar || !text || !undoBtn) return;
+      text.textContent = msg;
+      if (onUndo) {
+        undoBtn.classList.remove('hidden');
+        undoBtn.onclick = () => {
+          onUndo();
+          bar.classList.add('hidden');
+        };
+      } else {
+        undoBtn.classList.add('hidden');
+        undoBtn.onclick = null;
+      }
+      bar.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => bar.classList.add('hidden'), onUndo ? 4500 : 2500);
+    }
+
+    function getHeroStats(heroId) {
+      const s = stats[heroId] || {};
+      const w = Number(s.w) || 0;
+      const l = Number(s.l) || 0;
+      const streak = Number(s.streak) || 0;
+      const total = w + l;
+      const wr = total > 0 ? Math.round((w / total) * 100) : null;
+      return { w, l, streak, total, wr };
+    }
+
+    function getHeroSkins(heroId) {
+      const entry = skins[heroId];
+      if (!entry || !Array.isArray(entry.items)) {
+        return { equippedId: 'default', items: [] };
+      }
+      return entry;
+    }
+
+    function getEquippedDisplay(heroId) {
+      if (showcaseMode === 'default') return images[heroId] || null;
+      const entry = getHeroSkins(heroId);
+      if (entry.equippedId && entry.equippedId !== 'default') {
+        const found = entry.items.find(s => s.id === entry.equippedId);
+        if (found && found.img) return found.img;
+      }
+      return images[heroId] || null;
+    }
+
+    function getWinFlame(streak) {
+      if (streak < 3) return '';
+      let outer = '#facc15', inner = '#fef08a', cls = 'flame-yellow', badge = 'bg-yellow-500/20 border-yellow-400/70 text-yellow-300';
+      if (streak >= 100) {
+        outer = '#0f172a'; inner = '#ffffff'; cls = 'flame-bw'; badge = 'bg-slate-950 border-white/90 text-white';
+      } else if (streak >= 75) {
+        outer = '#9333ea'; inner = '#f3e8ff'; cls = 'flame-purple'; badge = 'bg-purple-950/80 border-purple-400/80 text-purple-200';
+      } else if (streak >= 50) {
+        outer = '#2563eb'; inner = '#bfdbfe'; cls = 'flame-blue'; badge = 'bg-blue-950/80 border-blue-400/80 text-blue-200';
+      } else if (streak >= 25) {
+        outer = '#38bdf8'; inner = '#e0f2fe'; cls = 'flame-lightblue'; badge = 'bg-sky-950/80 border-sky-300/80 text-sky-200';
+      } else if (streak >= 10) {
+        outer = '#dc2626'; inner = '#fecaca'; cls = 'flame-red'; badge = 'bg-red-950/80 border-red-400/80 text-red-200';
+      } else if (streak >= 5) {
+        outer = '#f97316'; inner = '#fed7aa'; cls = 'flame-orange'; badge = 'bg-orange-950/80 border-orange-400/80 text-orange-200';
+      }
+      const stroke = streak >= 100 ? 'stroke="#ffffff" stroke-width="1.2"' : '';
+      return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md border ${badge} text-[10px] font-extrabold shadow leading-none">
+        <svg class="flame-svg ${cls} w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2C12 2 6.5 7.6 6.5 13a5.5 5.5 0 0 0 11 0c0-2.6-1.3-4.6-2.5-6.1-.2 1.8-1 2.8-1.9 3.1C13.6 7.4 12 2 12 2z" fill="${outer}" ${stroke}/>
+          <path class="flame-inner" d="M12 10.5c0 0-2.6 2.5-2.6 4.8a2.6 2.6 0 0 0 5.2 0c0-2.3-2.6-4.8-2.6-4.8z" fill="${inner}"/>
+        </svg>
+        <span>${streak}</span>
+      </span>`;
+    }
+
+    function loadAll() {
+      stats = safeLoad(STORAGE_KEY_STATS, {});
+      images = safeLoad(STORAGE_KEY_IMAGES, {});
+      skins = safeLoad(STORAGE_KEY_SKINS, {});
+      profile = { username: '', rank: 'Unranked', rankTier: 'Unranked', rankNumber: '', avatar: null, ...safeLoad(STORAGE_KEY_PROFILE, {}) };
+      if (!profile.rankTier) profile.rankTier = RANK_TIERS.includes(profile.rank) ? profile.rank : 'Unranked';
+      if (profile.rankNumber === undefined || profile.rankNumber === null) {
+        profile.rankNumber = (profile.rank && profile.rank !== 'Unranked' && !RANK_TIERS.includes(profile.rank)) ? profile.rank : '';
+      }
+      rankShields = safeLoad(STORAGE_KEY_RANK_SHIELDS, {});
+      favorites = safeLoad(STORAGE_KEY_FAVORITES, []);
+      matchHistory = safeLoad(STORAGE_KEY_HISTORY, []);
+      seasonLabel = localStorage.getItem(STORAGE_KEY_SEASON) || 'Season 11.5';
+      showcaseMode = localStorage.getItem(STORAGE_KEY_SHOWCASE_MODE) || 'equipped';
+      roleImages = { Vanguard: null, Duelist: null, Strategist: null, 'Multi-Role': [null, null, null], ...safeLoad(STORAGE_KEY_ROLE_IMAGES, {}) };
+      customHeroes = safeLoad(STORAGE_KEY_CUSTOM_HEROES, []);
+      deletedHeroIds = safeLoad(STORAGE_KEY_DELETED_HEROES, []);
+
+      ROSTER = [...BASE_ROSTER, ...customHeroes]
+        .filter(h => !deletedHeroIds.includes(h.id))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    function handleImageFile(file, callback, maxSize = 600) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          try {
+            callback(canvas.toDataURL('image/webp', 0.85));
+          } catch (e) {
+            callback(canvas.toDataURL('image/png'));
+          }
+        };
+        img.onerror = () => callback(ev.target.result);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function formatRankDisplay() {
+      const tier = (profile.rankTier || 'Unranked').trim();
+      const num = (profile.rankNumber || '').trim();
+      if (num && tier && tier !== 'Unranked') return `${tier} • ${num}`;
+      if (num) return num;
+      if (tier && tier !== 'Unranked') return tier;
+      return (profile.rank || 'Unranked').trim() || 'Unranked';
+    }
+
+    function getActiveRankShield() {
+      const tier = (profile.rankTier || 'Unranked').trim();
+      return (tier && rankShields[tier]) ? rankShields[tier] : null;
+    }
+
+    function updateHeader() {
+      document.getElementById('headerSubtitle').textContent = `${seasonLabel} • ${ROSTER.length} Heroes`;
+      const logoWrap = document.getElementById('headerLogoContainer');
+      logoWrap.innerHTML = profile.avatar
+        ? `<img src="${profile.avatar}" alt="Avatar" class="w-full h-full object-cover" />`
+        : DEFAULT_LOGO_SVG;
+
+      const meta = document.getElementById('headerProfileMeta');
+      const uname = (profile.username || '').trim();
+      const rankText = formatRankDisplay();
+      const shieldSrc = getActiveRankShield();
+      const shieldImg = document.getElementById('headerRankShield');
+      if (shieldImg) {
+        if (shieldSrc) {
+          shieldImg.src = shieldSrc;
+          shieldImg.classList.remove('hidden');
+        } else {
+          shieldImg.removeAttribute('src');
+          shieldImg.classList.add('hidden');
+        }
+      }
+      if (uname || (rankText && rankText !== 'Unranked')) {
+        meta.classList.remove('hidden');
+        meta.classList.add('flex');
+        document.getElementById('headerUsernameLabel').textContent = uname || 'Player';
+        document.getElementById('headerRankLabel').textContent = rankText || 'Unranked';
+      } else {
+        meta.classList.add('hidden');
+        meta.classList.remove('flex');
+      }
+      document.getElementById('headerProfileBtnText').textContent = uname || 'Profile';
+    }
+
+    function populateRankTierSelect() {
+      const sel = document.getElementById('rankTierSelect');
+      if (!sel) return;
+      sel.innerHTML = RANK_TIERS.map(t => `<option value="${t}">${t}</option>`).join('');
+      sel.value = RANK_TIERS.includes(profile.rankTier) ? profile.rankTier : 'Unranked';
+    }
+
+    function updateAdminRankPreview() {
+      const sel = document.getElementById('rankTierSelect');
+      const numEl = document.getElementById('rankInput');
+      const prevText = document.getElementById('adminSelectedRankPreview');
+      const prevImg = document.getElementById('adminSelectedRankShield');
+      if (!sel || !prevText || !prevImg) return;
+      const tier = sel.value || 'Unranked';
+      const num = (numEl?.value || '').trim();
+      const display = (num && tier !== 'Unranked') ? `${tier} • ${num}` : (num || tier);
+      prevText.textContent = display;
+      const src = rankShields[tier] || '';
+      if (src) {
+        prevImg.src = src;
+        prevImg.classList.remove('hidden');
+      } else {
+        prevImg.removeAttribute('src');
+        prevImg.classList.add('hidden');
+      }
+    }
+
+    function renderRankTiersList() {
+      const wrap = document.getElementById('rankTiersList');
+      if (!wrap) return;
+      const selected = document.getElementById('rankTierSelect')?.value || profile.rankTier || 'Unranked';
+      wrap.innerHTML = RANK_TIERS.filter(t => t !== 'Unranked').map(tier => {
+        const src = rankShields[tier] || null;
+        const isSelected = tier === selected;
+        return `
+          <div data-select-rank-tier="${tier}" class="flex items-center justify-between gap-2 px-3 py-2 cursor-pointer transition ${isSelected ? 'bg-purple-950/50 border-l-2 border-purple-400' : 'hover:bg-slate-900/70'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-700/80 flex items-center justify-center overflow-hidden shrink-0">
+                ${src
+                  ? `<img src="${src}" alt="${tier}" class="w-full h-full object-contain" />`
+                  : `<span class="text-[9px] font-bold text-slate-500">—</span>`
+                }
+              </div>
+              <span class="text-xs font-bold truncate ${isSelected ? 'text-amber-300' : 'text-white'}">${tier}</span>
+            </div>
+            <button data-upload-rank-shield="${tier}" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-sky-300 shrink-0">${src ? 'Replace' : 'Import'}</button>
+          </div>
+        `;
+      }).join('');
+    }
+    function renderProfileModal() {
+      const avatarBox = document.getElementById('profileAvatarPreview');
+      avatarBox.innerHTML = profile.avatar
+        ? `<img src="${profile.avatar}" class="w-full h-full object-cover" />`
+        : DEFAULT_LOGO_SVG;
+      document.getElementById('profileUsernameInput').value = profile.username || '';
+      const rankText = formatRankDisplay();
+      const shieldSrc = getActiveRankShield();
+      const pShield = document.getElementById('profileRankShield');
+      const pRankText = document.getElementById('profileRankText');
+      if (pRankText) pRankText.textContent = rankText;
+      if (pShield) {
+        if (shieldSrc) {
+          pShield.src = shieldSrc;
+          pShield.classList.remove('hidden');
+        } else {
+          pShield.removeAttribute('src');
+          pShield.classList.add('hidden');
+        }
+      }
+
+      const top5Wrap = document.getElementById('profileTop5List');
+      const ranked = ROSTER
+        .map(h => ({ hero: h, ...getHeroStats(h.id) }))
+        .filter(x => x.total > 0)
+        .sort((a, b) => (b.wr - a.wr) || (b.w - a.w))
+        .slice(0, 5);
+      top5Wrap.innerHTML = ranked.length
+        ? ranked.map(x => `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+              <div class="font-bold text-white truncate">${x.hero.name} <span class="text-slate-500 font-normal">(${x.hero.role})</span></div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-emerald-400 font-bold">${x.w}W</span>
+                <span class="text-rose-400 font-bold">${x.l}L</span>
+                <span class="text-sky-400 font-extrabold">${x.wr}%</span>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="text-xs text-slate-500 py-2">Play some matches to rank your top heroes.</div>`;
+
+      const roles = ['Vanguard', 'Duelist', 'Strategist', 'Multi-Role'];
+      document.getElementById('profileRoleBreakdown').innerHTML = roles.map(r => {
+        let w = 0, l = 0;
+        ROSTER.filter(h => h.role === r).forEach(h => {
+          const s = getHeroStats(h.id);
+          w += s.w; l += s.l;
+        });
+        const t = w + l;
+        const wr = t > 0 ? `${Math.round((w / t) * 100)}%` : '—';
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+            <div class="font-bold text-slate-300">${r}</div>
+            <div class="mt-0.5 flex items-center justify-between">
+              <span class="text-slate-400">${w}W-${l}L</span>
+              <span class="font-extrabold text-sky-400">${wr}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const histWrap = document.getElementById('profileMatchHistory');
+      histWrap.innerHTML = matchHistory.length
+        ? matchHistory.slice(0, 20).map(m => `
+            <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800 text-xs">
+              <span class="text-white font-semibold truncate">${m.heroName}</span>
+              <span class="font-extrabold ${m.result === 'W' ? 'text-emerald-400' : 'text-rose-400'}">${m.result}</span>
+            </div>
+          `).join('')
+        : `<div class="text-xs text-slate-500 py-2">No recent matches logged.</div>`;
+    }
+
+    function updateDashboard() {
+      let totalW = 0, totalL = 0;
+      let best = null;
+      ROSTER.forEach(h => {
+        const s = getHeroStats(h.id);
+        totalW += s.w;
+        totalL += s.l;
+        if (s.total > 0) {
+          if (!best || s.wr > best.wr || (s.wr === best.wr && s.w > best.w)) {
+            best = { name: h.name, wr: s.wr, w: s.w };
+          }
+        }
+      });
+      const total = totalW + totalL;
+      document.getElementById('statWins').textContent = totalW;
+      document.getElementById('statLosses').textContent = totalL;
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statWinRate').textContent = total > 0 ? `${Math.round((totalW / total) * 100)}%` : '—';
+      document.getElementById('statBestHero').textContent = best ? `${best.name} (${best.wr}%)` : 'None yet';
+    }
+
+    function renderRoleFilters() {
+      const roles = ['All', 'Vanguard', 'Duelist', 'Strategist', 'Multi-Role'];
+      document.getElementById('roleFilters').innerHTML = roles.map(role => {
+        const active = activeRole === role;
+        const icon = (role !== 'All' && role !== 'Multi-Role' && roleImages[role])
+          ? `<img src="${roleImages[role]}" class="w-4 h-4 rounded object-cover" />`
+          : '';
+        return `
+          <button data-role="${role}" type="button" class="tap-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-amber-500 border-amber-400 text-slate-950' : 'bg-slate-900/80 border-slate-700/80 text-slate-300 hover:text-white'}">
+            ${icon}
+            <span>${role}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAdminRolePreviews() {
+      ['Vanguard', 'Duelist', 'Strategist'].forEach(role => {
+        const box = document.getElementById(`roleImgPreview_${role}`);
+        if (!box) return;
+        const src = roleImages[role];
+        box.innerHTML = src ? `<img src="${src}" class="w-full h-full object-cover" />` : 'None';
+      });
+      const multi = Array.isArray(roleImages['Multi-Role']) ? roleImages['Multi-Role'] : [null, null, null];
+      [0, 1, 2].forEach(i => {
+        const box = document.getElementById(`roleImgPreview_MultiRole_${i}`);
+        if (!box) return;
+        box.innerHTML = multi[i] ? `<img src="${multi[i]}" class="w-full h-full object-cover" />` : `${i + 1}`;
+      });
+    }
+
+    function renderGrid() {
+      let list = ROSTER.slice();
+      if (activeRole !== 'All') list = list.filter(h => h.role === activeRole);
+      if (searchQuery) list = list.filter(h => h.name.toLowerCase().includes(searchQuery) || h.role.toLowerCase().includes(searchQuery));
+      if (playedOnly) list = list.filter(h => getHeroStats(h.id).total > 0);
+      if (favoritesOnly) list = list.filter(h => favorites.includes(h.id));
+
+      list.sort((a, b) => {
+        const sa = getHeroStats(a.id);
+        const sb = getHeroStats(b.id);
+        if (sortBy === 'favorites') {
+          const fa = favorites.includes(a.id) ? 1 : 0;
+          const fb = favorites.includes(b.id) ? 1 : 0;
+          if (fb !== fa) return fb - fa;
+          return a.name.localeCompare(b.name);
+        }
+        if (sortBy === 'streak') return (sb.streak - sa.streak) || a.name.localeCompare(b.name);
+        if (sortBy === 'winrate') return ((sb.wr ?? -1) - (sa.wr ?? -1)) || a.name.localeCompare(b.name);
+        if (sortBy === 'played') return (sb.total - sa.total) || a.name.localeCompare(b.name);
+        if (sortBy === 'wins') return (sb.w - sa.w) || a.name.localeCompare(b.name);
+        return a.name.localeCompare(b.name);
+      });
+
+      const grid = document.getElementById('heroGrid');
+      const empty = document.getElementById('emptyState');
+      if (!list.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(h => {
+        const s = getHeroStats(h.id);
+        const isFav = favorites.includes(h.id);
+        const imgSrc = getEquippedDisplay(h.id);
+        const skinCount = getHeroSkins(h.id).items.length;
+        return `
+          <div data-card-id="${h.id}" class="hero-card rounded-2xl overflow-hidden flex flex-col">
+            <div data-open-skins="${h.id}" class="relative aspect-[3/4] w-full overflow-hidden cursor-pointer" style="background: linear-gradient(135deg, ${h.c1}, ${h.c2});">
+              ${imgSrc
+                ? `<img src="${imgSrc}" alt="${h.name}" class="w-full h-full object-cover object-top" />`
+                : `<div class="w-full h-full flex items-center justify-center font-display text-2xl font-bold text-white/90">${h.tag}</div>`
+              }
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[30%]" style="background: linear-gradient(to top, #090d18 0%, rgba(9,13,24,0.68) 55%, transparent 100%);"></div>
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#090d18]"></div>
+
+              <div class="absolute top-2 inset-x-2 flex items-center justify-between gap-1">
+                <span class="px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-sm border border-white/15 text-[10px] font-bold text-white">${h.role}</span>
+                <button data-skins-btn="${h.id}" type="button" class="tap-btn px-2 py-0.5 rounded-full bg-black/65 hover:bg-amber-500 backdrop-blur-sm border border-white/15 text-[10px] font-bold text-amber-300 hover:text-slate-950 transition">${skinCount} Skins</button>
+              </div>
+
+              <div class="absolute inset-x-2 bottom-2 flex items-end justify-between gap-1">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1 mb-1">
+                    <button data-fav-hero="${h.id}" type="button" class="tap-btn w-6 h-6 rounded-lg bg-black/60 border border-white/15 flex items-center justify-center text-xs ${isFav ? 'text-amber-400' : 'text-slate-400'}">★</button>
+                    ${getWinFlame(s.streak)}
+                  </div>
+                  <div class="hero-name-white font-display font-bold text-sm leading-tight truncate">${h.name}</div>
+                </div>
+                <div class="text-xs font-extrabold ${s.wr === null ? 'text-slate-400' : s.wr >= 50 ? 'text-emerald-400' : 'text-rose-400'} shrink-0">${s.wr === null ? '—' : `${s.wr}%`}</div>
+              </div>
+            </div>
+
+            <div class="bg-[#090d18] p-2 space-y-1.5">
+              <div class="flex items-center justify-between text-[10px] font-bold px-0.5">
+                <span class="text-emerald-400">${s.w}W</span>
+                <span class="text-slate-400">${s.total}G</span>
+                <span class="text-rose-400">${s.l}L</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button data-action="w" data-hero="${h.id}" type="button" class="tap-btn py-1.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-extrabold">+ W</button>
+                <button data-action="l" data-hero="${h.id}" type="button" class="tap-btn py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-extrabold">+ L</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function modifyStat(heroId, type, delta) {
+      const hero = ROSTER.find(h => h.id === heroId);
+      if (!hero) return;
+      const prevStats = { ...(stats[heroId] || { w: 0, l: 0, streak: 0 }) };
+      const prevHistory = matchHistory.slice();
+      let { w, l, streak } = getHeroStats(heroId);
+      if (type === 'w') { w += delta; streak += delta; }
+      else { l += delta; streak = 0; }
+      stats[heroId] = { w, l, streak };
+      safeSave(STORAGE_KEY_STATS, stats);
+
+      if (delta > 0) {
+        matchHistory.unshift({ id: Date.now() + Math.random(), heroId, heroName: hero.name, role: hero.role, result: type === 'w' ? 'W' : 'L', time: Date.now() });
+        safeSave(STORAGE_KEY_HISTORY, matchHistory.slice(0, 50));
+      }
+
+      updateDashboard();
+      renderGrid();
+      const card = document.querySelector(`[data-card-id="${heroId}"]`);
+      if (card) {
+        card.classList.remove('flash-win', 'flash-loss');
+        void card.offsetWidth;
+        card.classList.add(type === 'w' ? 'flash-win' : 'flash-loss');
+      }
+      showToast(`${hero.name}: ${type === 'w' ? '+1 Win' : '+1 Loss'}`, () => {
+        stats[heroId] = prevStats;
+        matchHistory = prevHistory;
+        safeSave(STORAGE_KEY_STATS, stats);
+        safeSave(STORAGE_KEY_HISTORY, matchHistory);
+        updateDashboard();
+        renderGrid();
+      });
+    }
+
+    // Hero Grid Click Delegation (+ W, + L, Favorite, Skins)
+    document.getElementById('heroGrid').addEventListener('click', e => {
+      const actionBtn = e.target.closest('[data-action]');
+      if (actionBtn) {
+        e.stopPropagation();
+        modifyStat(actionBtn.dataset.hero, actionBtn.dataset.action, 1);
+        return;
+      }
+
+      const favBtn = e.target.closest('[data-fav-hero]');
+      if (favBtn) {
+        e.stopPropagation();
+        const heroId = favBtn.dataset.favHero;
+        if (favorites.includes(heroId)) {
+          favorites = favorites.filter(id => id !== heroId);
+        } else {
+          favorites.push(heroId);
+        }
+        safeSave(STORAGE_KEY_FAVORITES, favorites);
+        renderGrid();
+        return;
+      }
+
+      const skinsTrigger = e.target.closest('[data-skins-btn], [data-open-skins]');
+      if (skinsTrigger) {
+        const heroId = skinsTrigger.dataset.skinsBtn || skinsTrigger.dataset.openSkins;
+        openSkinsModal(heroId);
+      }
+    });
+
+    function getRarityBadgeStyle(rarity) {
+      const map = {
+        Common: 'bg-slate-800/90 border-slate-600 text-slate-200',
+        Rare: 'bg-sky-950/90 border-sky-400/70 text-sky-300',
+        Epic: 'bg-purple-950/90 border-purple-400/70 text-purple-300',
+        Legendary: 'bg-amber-950/90 border-amber-400/80 text-amber-300',
+        Mythic: 'bg-rose-950/90 border-rose-400/80 text-rose-300',
+      };
+      return map[rarity] || map.Epic;
+    }
+
+    function openSkinsModal(heroId) {
+      const hero = ROSTER.find(h => h.id === heroId);
+      if (!hero) return;
+      activeSkinsHeroId = heroId;
+      pendingDeleteSkinId = null;
+      document.getElementById('skinsModalTitle').textContent = `${hero.name} — Skins`;
+      renderSkinsList();
+      document.getElementById('skinsModal').classList.remove('hidden');
+    }
+
+    function renderSkinsList() {
+      const wrap = document.getElementById('skinsList');
+      if (!wrap || !activeSkinsHeroId) return;
+      const hero = ROSTER.find(h => h.id === activeSkinsHeroId);
+      if (!hero) return;
+      const entry = getHeroSkins(activeSkinsHeroId);
+      const isDefaultEquipped = !entry.equippedId || entry.equippedId === 'default';
+      const defaultImg = images[activeSkinsHeroId] || null;
+
+      let html = `
+        <div class="p-2 rounded-xl bg-slate-900/90 border ${isDefaultEquipped ? 'border-emerald-400/80' : 'border-slate-800'} flex flex-col gap-1.5">
+          <div class="relative aspect-[3/4] w-full rounded-lg overflow-hidden bg-slate-950 flex items-center justify-center" style="background: linear-gradient(135deg, ${hero.c1}, ${hero.c2});">
+            ${defaultImg ? `<img src="${defaultImg}" alt="${hero.name}" class="w-full h-full object-cover object-top" />` : `<span class="font-display text-lg font-bold text-white/90">${hero.tag}</span>`}
+          </div>
+          <div class="text-[11px] font-bold text-white truncate">Default</div>
+          <button data-equip-skin="default" type="button" class="tap-btn w-full py-1 rounded-lg text-[10px] font-bold ${isDefaultEquipped ? 'bg-emerald-600/90 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'}">${isDefaultEquipped ? 'Equipped' : 'Equip'}</button>
+        </div>
+      `;
+
+      html += entry.items.map(s => {
+        const isEquipped = entry.equippedId === s.id;
+        const confirming = pendingDeleteSkinId === s.id;
+        return `
+          <div class="p-2 rounded-xl bg-slate-900/90 border ${isEquipped ? 'border-emerald-400/80' : 'border-slate-800'} flex flex-col gap-1.5">
+            <div data-view-skin="${s.id}" class="relative aspect-[3/4] w-full rounded-lg overflow-hidden bg-slate-950 cursor-pointer">
+              <img src="${s.img}" alt="${s.name}" class="w-full h-full object-cover object-top" />
+              <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded border text-[9px] font-extrabold ${getRarityBadgeStyle(s.rarity)}">${s.rarity || 'Epic'}</span>
+            </div>
+            <div class="text-[11px] font-bold text-white truncate" title="${s.name}">${s.name}</div>
+            <div class="flex gap-1">
+              <button data-equip-skin="${s.id}" type="button" class="tap-btn flex-1 py-1 rounded-lg text-[10px] font-bold ${isEquipped ? 'bg-emerald-600/90 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'}">${isEquipped ? 'Equipped' : 'Equip'}</button>
+              <button data-delete-skin="${s.id}" type="button" class="tap-btn px-2 py-1 rounded-lg text-[10px] font-bold border transition ${confirming ? 'bg-rose-600 border-rose-300 text-white' : 'bg-slate-900 hover:bg-rose-600 border-slate-700 text-rose-300 hover:text-white'}">${confirming ? 'Sure?' : '✕'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      wrap.innerHTML = html;
+    }
+
+    function openSkinViewerModal(skinId) {
+      if (!activeSkinsHeroId) return;
+      const hero = ROSTER.find(h => h.id === activeSkinsHeroId);
+      const entry = getHeroSkins(activeSkinsHeroId);
+      const skin = entry.items.find(s => s.id === skinId);
+      if (!hero || !skin) return;
+
+      activeViewerSkinId = skinId;
+      document.getElementById('viewerSkinTitle').textContent = skin.name;
+      document.getElementById('viewerSkinHero').textContent = hero.name;
+
+      const fullImg = document.getElementById('viewerFullBodyImg');
+      const notice = document.getElementById('viewerMissingBodyNotice');
+      const displaySrc = skin.fullBodyImg || skin.img;
+      if (displaySrc) {
+        fullImg.src = displaySrc;
+        fullImg.classList.remove('hidden');
+        notice.classList.add('hidden');
+      } else {
+        fullImg.removeAttribute('src');
+        fullImg.classList.add('hidden');
+        notice.classList.remove('hidden');
+      }
+
+      const rarity = skin.rarity || 'Epic';
+      const badge = document.getElementById('viewerRarityBadge');
+      badge.textContent = rarity;
+      badge.className = `mt-1 inline-flex px-2 py-0.5 rounded-md text-xs font-extrabold border ${getRarityBadgeStyle(rarity)}`;
+      document.getElementById('viewerPriceText').textContent = skin.price || '—';
+      document.getElementById('viewerRaritySelect').value = rarity;
+      document.getElementById('viewerPriceInput').value = skin.price || '';
+      document.getElementById('skinViewerModal').classList.remove('hidden');
+    }
+
+    document.getElementById('closeSkinsModalBtn').addEventListener('click', () => {
+      document.getElementById('skinsModal').classList.add('hidden');
+      pendingDeleteSkinId = null;
+    });
+
+    document.getElementById('closeSkinViewerBtn').addEventListener('click', () => {
+      document.getElementById('skinViewerModal').classList.add('hidden');
+      activeViewerSkinId = null;
+    });
+
+    document.getElementById('addSkinPhotoBtn').addEventListener('click', () => {
+      if (!activeSkinsHeroId) return;
+      pendingSkinName = document.getElementById('newSkinNameInput').value.trim();
+      pendingSkinRarity = document.getElementById('newSkinRaritySelect').value || 'Epic';
+      pendingSkinPrice = document.getElementById('newSkinPriceInput').value.trim();
+      uploadMode = 'skin';
+      document.getElementById('skinUploadInput').click();
+    });
+
+    document.getElementById('uploadDefaultPortraitBtn').addEventListener('click', () => {
+      if (!activeSkinsHeroId) return;
+      uploadMode = 'defaultPortrait';
+      document.getElementById('portraitUploadInput').click();
+    });
+
+    document.getElementById('portraitUploadInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) { e.target.value = ''; return; }
+      if (uploadMode === 'role' && pendingRoleUpload.role) {
+        const { role, slot } = pendingRoleUpload;
+        handleImageFile(file, dataUrl => {
+          if (role === 'Multi-Role') {
+            if (!Array.isArray(roleImages['Multi-Role'])) roleImages['Multi-Role'] = [null, null, null];
+            roleImages['Multi-Role'][slot] = dataUrl;
+          } else {
+            roleImages[role] = dataUrl;
+          }
+          safeSave(STORAGE_KEY_ROLE_IMAGES, roleImages);
+          renderAdminRolePreviews();
+          renderRoleFilters();
+          showToast(`${role} image updated`);
+        }, 256);
+      } else if (uploadMode === 'defaultPortrait' && activeSkinsHeroId) {
+        const heroId = activeSkinsHeroId;
+        handleImageFile(file, dataUrl => {
+          images[heroId] = dataUrl;
+          if (safeSave(STORAGE_KEY_IMAGES, images)) {
+            renderSkinsList();
+            renderGrid();
+            showToast('Default portrait updated');
+          }
+        });
+      }
+      e.target.value = '';
+      uploadMode = null;
+    });
+
+    document.getElementById('skinsList').addEventListener('click', e => {
+      const viewTrigger = e.target.closest('[data-view-skin]');
+      if (viewTrigger) {
+        openSkinViewerModal(viewTrigger.dataset.viewSkin);
+        return;
+      }
+      const equipBtn = e.target.closest('[data-equip-skin]');
+      if (equipBtn && activeSkinsHeroId) {
+        const entry = getHeroSkins(activeSkinsHeroId);
+        entry.equippedId = equipBtn.dataset.equipSkin;
+        skins[activeSkinsHeroId] = entry;
+        safeSave(STORAGE_KEY_SKINS, skins);
+        renderSkinsList();
+        renderGrid();
+        showToast('Equipped updated');
+        return;
+      }
+      const delBtn = e.target.closest('[data-delete-skin]');
+      if (delBtn && activeSkinsHeroId) {
+        const skinId = delBtn.dataset.deleteSkin;
+        if (pendingDeleteSkinId === skinId) {
+          const entry = getHeroSkins(activeSkinsHeroId);
+          entry.items = entry.items.filter(s => s.id !== skinId);
+          if (entry.equippedId === skinId) entry.equippedId = 'default';
+          skins[activeSkinsHeroId] = entry;
+          safeSave(STORAGE_KEY_SKINS, skins);
+          pendingDeleteSkinId = null;
+          renderSkinsList();
+          renderGrid();
+          showToast('Skin removed');
+        } else {
+          pendingDeleteSkinId = skinId;
+          renderSkinsList();
+          showToast('Tap Sure? again to delete skin');
+        }
+      }
+    });
+
+    document.getElementById('uploadFullBodyBtn').addEventListener('click', () => {
+      if (!activeSkinsHeroId || !activeViewerSkinId) return;
+      document.getElementById('fullBodyUploadInput').click();
+    });
+
+    document.getElementById('uploadFullBodyEmptyBtn').addEventListener('click', () => {
+      if (!activeSkinsHeroId || !activeViewerSkinId) return;
+      document.getElementById('fullBodyUploadInput').click();
+    });
+
+    document.getElementById('fullBodyUploadInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file && activeSkinsHeroId && activeViewerSkinId) {
+        handleImageFile(file, dataUrl => {
+          const entry = getHeroSkins(activeSkinsHeroId);
+          const skin = entry.items.find(s => s.id === activeViewerSkinId);
+          if (!skin) return;
+          skin.fullBodyImg = dataUrl;
+          safeSave(STORAGE_KEY_SKINS, skins);
+          openSkinViewerModal(activeViewerSkinId);
+          showToast('Full-body image saved');
+        }, 900);
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('saveViewerDetailsBtn').addEventListener('click', () => {
+      if (!activeSkinsHeroId || !activeViewerSkinId) return;
+      const entry = getHeroSkins(activeSkinsHeroId);
+      const skin = entry.items.find(s => s.id === activeViewerSkinId);
+      if (!skin) return;
+      skin.rarity = document.getElementById('viewerRaritySelect').value || 'Epic';
+      skin.price = document.getElementById('viewerPriceInput').value.trim();
+      safeSave(STORAGE_KEY_SKINS, skins);
+      openSkinViewerModal(activeViewerSkinId);
+      renderSkinsList();
+      showToast('Skin details saved');
+    });
+
+    document.getElementById('equipViewerSkinBtn').addEventListener('click', () => {
+      if (!activeSkinsHeroId || !activeViewerSkinId) return;
+      const entry = getHeroSkins(activeSkinsHeroId);
+      entry.equippedId = activeViewerSkinId;
+      skins[activeSkinsHeroId] = entry;
+      safeSave(STORAGE_KEY_SKINS, skins);
+      renderSkinsList();
+      renderGrid();
+      document.getElementById('skinViewerModal').classList.add('hidden');
+      showToast('Skin equipped');
+    });
+
+    // Profile & Settings Modal Wiring
+    function openProfileModal() {
+      renderProfileModal();
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+    document.getElementById('openProfileBtn').addEventListener('click', openProfileModal);
+    document.getElementById('headerLogoContainer').addEventListener('click', openProfileModal);
+    document.getElementById('closeProfileModalBtn').addEventListener('click', () => document.getElementById('profileModal').classList.add('hidden'));
+    document.getElementById('uploadAvatarBtn').addEventListener('click', () => document.getElementById('avatarUploadInput').click());
+    document.getElementById('avatarUploadInput').addEventListener('change', e => {
+      handleImageFile(e.target.files[0], dataUrl => {
+        profile.avatar = dataUrl;
+        safeSave(STORAGE_KEY_PROFILE, profile);
+        renderProfileModal();
+        updateHeader();
+        showToast('Profile picture updated');
+      });
+      e.target.value = '';
+    });
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      profile.username = document.getElementById('profileUsernameInput').value.trim();
+      safeSave(STORAGE_KEY_PROFILE, profile);
+      updateHeader();
+      showToast('Profile saved');
+    });
+    document.getElementById('clearMatchHistoryBtn').addEventListener('click', () => {
+      matchHistory = [];
+      safeSave(STORAGE_KEY_HISTORY, matchHistory);
+      renderProfileModal();
+      showToast('Match history cleared');
+    });
+
+    function setSettingsTab(tab) {
+      const panels = { backup: 'tabBackupPanel', updates: 'tabUpdatesPanel', admin: 'tabAdminPanel' };
+      const btns = { backup: 'tabBackupBtn', updates: 'tabUpdatesBtn', admin: 'tabAdminBtn' };
+      Object.keys(panels).forEach(k => {
+        document.getElementById(panels[k]).classList.toggle('hidden', k !== tab);
+        document.getElementById(btns[k]).className = k === tab
+          ? 'px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold'
+          : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold';
+      });
+      if (tab === 'updates') {
+        document.getElementById('seasonInput').value = seasonLabel;
+        document.getElementById('showcaseModeLabel').textContent = showcaseMode === 'equipped' ? 'Currently showing: Equipped Skins' : 'Currently showing: Default Portraits';
+        renderCustomHeroes();
+        renderDeleteHeroesList();
+      }
+      if (tab === 'admin') {
+        populateRankTierSelect();
+        document.getElementById('rankInput').value = profile.rankNumber || '';
+        updateAdminRankPreview();
+        renderRankTiersList();
+        renderAdminRolePreviews();
+      }
+    }
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      setSettingsTab('backup');
+      document.getElementById('settingsModal').classList.remove('hidden');
+    });
+    document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+    document.getElementById('tabBackupBtn').addEventListener('click', () => setSettingsTab('backup'));
+    document.getElementById('tabUpdatesBtn').addEventListener('click', () => setSettingsTab('updates'));
+    document.getElementById('tabAdminBtn').addEventListener('click', () => setSettingsTab('admin'));
+
+    document.getElementById('skinUploadInput').addEventListener('change', e => {
+      handleImageFile(e.target.files[0], dataUrl => {
+        if (!activeSkinsHeroId) return;
+        const entry = getHeroSkins(activeSkinsHeroId);
+        const newSkin = {
+          id: 'skin_' + Date.now().toString(36),
+          name: pendingSkinName || 'Owned Skin',
+          rarity: pendingSkinRarity || 'Epic',
+          price: pendingSkinPrice || '',
+          img: dataUrl,
+          fullBodyImg: null,
+        };
+        entry.items.push(newSkin);
+        entry.equippedId = newSkin.id;
+        skins[activeSkinsHeroId] = entry;
+        if (safeSave(STORAGE_KEY_SKINS, skins)) {
+          document.getElementById('newSkinNameInput').value = '';
+          document.getElementById('newSkinPriceInput').value = '';
+          renderSkinsList();
+          renderGrid();
+          showToast(`${newSkin.name} added`);
+        }
+      });
+      e.target.value = '';
+      uploadMode = null;
+    });
+    document.getElementById('tabAdminPanel').addEventListener('click', e => {
+      const btn = e.target.closest('[data-role-upload]');
+      if (!btn) return;
+      pendingRoleUpload = { role: btn.dataset.roleUpload, slot: Number(btn.dataset.slot) || 0 };
+      uploadMode = 'role';
+      document.getElementById('portraitUploadInput').click();
+    });
+
+    document.getElementById('rankTierSelect').addEventListener('change', () => {
+      updateAdminRankPreview();
+      renderRankTiersList();
+    });
+
+    document.getElementById('rankInput').addEventListener('input', updateAdminRankPreview);
+
+    document.getElementById('saveRankBtn').addEventListener('click', () => {
+      const tier = document.getElementById('rankTierSelect').value || 'Unranked';
+      const num = document.getElementById('rankInput').value.trim();
+      profile.rankTier = tier;
+      profile.rankNumber = num;
+      profile.rank = (num && tier !== 'Unranked') ? `${tier} • ${num}` : (num || tier);
+      safeSave(STORAGE_KEY_PROFILE, profile);
+      updateAdminRankPreview();
+      renderRankTiersList();
+      updateHeader();
+      showToast(`Rank saved: ${formatRankDisplay()}`);
+    });
+
+    document.getElementById('rankTiersList').addEventListener('click', e => {
+      const uploadBtn = e.target.closest('[data-upload-rank-shield]');
+      if (uploadBtn) {
+        e.stopPropagation();
+        pendingRankShieldTier = uploadBtn.dataset.uploadRankShield;
+        document.getElementById('rankShieldUploadInput').click();
+        return;
+      }
+      const row = e.target.closest('[data-select-rank-tier]');
+      if (!row) return;
+      document.getElementById('rankTierSelect').value = row.dataset.selectRankTier;
+      updateAdminRankPreview();
+      renderRankTiersList();
+    });
+
+    document.getElementById('rankShieldUploadInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file && pendingRankShieldTier) {
+        const tier = pendingRankShieldTier;
+        handleImageFile(file, dataUrl => {
+          rankShields[tier] = dataUrl;
+          if (safeSave(STORAGE_KEY_RANK_SHIELDS, rankShields)) {
+            renderRankTiersList();
+            updateAdminRankPreview();
+            updateHeader();
+            if (!document.getElementById('profileModal').classList.contains('hidden')) {
+              renderProfileModal();
+            }
+            showToast(`${tier} shield saved`);
+          }
+        }, 256);
+      }
+      e.target.value = '';
+      pendingRankShieldTier = null;
+    });
+
+    document.getElementById('saveSeasonBtn').addEventListener('click', () => {
+      const v = document.getElementById('seasonInput').value.trim();
+      if (!v) return;
+      seasonLabel = v;
+      localStorage.setItem(STORAGE_KEY_SEASON, seasonLabel);
+      updateHeader();
+      showToast(`Season set to ${seasonLabel}`);
+    });
+    document.getElementById('swapAllShowcaseBtn').addEventListener('click', () => {
+      showcaseMode = showcaseMode === 'equipped' ? 'default' : 'equipped';
+      localStorage.setItem(STORAGE_KEY_SHOWCASE_MODE, showcaseMode);
+      document.getElementById('showcaseModeLabel').textContent = showcaseMode === 'equipped' ? 'Currently showing: Equipped Skins' : 'Currently showing: Default Portraits';
+      renderGrid();
+      showToast('Showcase swapped');
+    });
+
+    function renderCustomHeroes() {
+      const wrap = document.getElementById('customHeroesList');
+      const sortedCustom = customHeroes.slice().sort((a, b) => a.name.localeCompare(b.name));
+      wrap.innerHTML = sortedCustom.map(ch => `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs"><span>${ch.name} <span class="text-slate-500">(${ch.role})</span></span><button data-del-custom="${ch.id}" class="text-rose-400 font-bold">Remove</button></div>`).join('');
+    }
+
+    function renderDeleteHeroesList() {
+      const wrap = document.getElementById('deleteHeroesList');
+      if (!wrap) return;
+      const q = (document.getElementById('deleteHeroSearchInput')?.value || '').trim().toLowerCase();
+      const list = ROSTER
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .filter(h => !q || h.name.toLowerCase().includes(q) || h.role.toLowerCase().includes(q));
+
+      if (!list.length) {
+        wrap.innerHTML = `<div class="text-xs text-slate-500 py-2 text-center">No heroes found.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map(h => {
+        const confirming = pendingDeleteHeroId === h.id;
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs">
+            <span class="truncate">${h.name} <span class="text-slate-500">(${h.role})</span></span>
+            <button data-delete-hero="${h.id}" type="button" class="tap-btn px-2.5 py-1 rounded-md font-bold shrink-0 border transition ${confirming ? 'bg-rose-600 border-rose-300 text-white' : 'bg-slate-900 hover:bg-rose-600 border-slate-700 text-rose-300 hover:text-white'}">${confirming ? 'Confirm' : 'Delete'}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteHeroById(heroId) {
+      const idx = ROSTER.findIndex(h => h.id === heroId);
+      if (idx === -1) return;
+      const removedHero = ROSTER[idx];
+      const prevCustom = customHeroes.slice();
+      const prevDeleted = deletedHeroIds.slice();
+      const prevFavorites = favorites.slice();
+
+      const wasCustom = customHeroes.some(ch => ch.id === heroId);
+      if (wasCustom) {
+        customHeroes = customHeroes.filter(ch => ch.id !== heroId);
+        safeSave(STORAGE_KEY_CUSTOM_HEROES, customHeroes);
+      } else if (!deletedHeroIds.includes(heroId)) {
+        deletedHeroIds.push(heroId);
+        safeSave(STORAGE_KEY_DELETED_HEROES, deletedHeroIds);
+      }
+
+      favorites = favorites.filter(id => id !== heroId);
+      safeSave(STORAGE_KEY_FAVORITES, favorites);
+
+      ROSTER = ROSTER.filter(h => h.id !== heroId).sort((a, b) => a.name.localeCompare(b.name));
+      pendingDeleteHeroId = null;
+
+      renderCustomHeroes();
+      renderDeleteHeroesList();
+      updateHeader();
+      updateDashboard();
+      renderGrid();
+
+      showToast(`Deleted ${removedHero.name}`, () => {
+        customHeroes = prevCustom;
+        deletedHeroIds = prevDeleted;
+        favorites = prevFavorites;
+        safeSave(STORAGE_KEY_CUSTOM_HEROES, customHeroes);
+        safeSave(STORAGE_KEY_DELETED_HEROES, deletedHeroIds);
+        safeSave(STORAGE_KEY_FAVORITES, favorites);
+        loadAll();
+        renderCustomHeroes();
+        renderDeleteHeroesList();
+        updateHeader();
+        updateDashboard();
+        renderGrid();
+      });
+    }
+
+    document.getElementById('deleteHeroSearchInput').addEventListener('input', () => {
+      pendingDeleteHeroId = null;
+      renderDeleteHeroesList();
+    });
+
+    document.getElementById('deleteHeroesList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-delete-hero]');
+      if (!btn) return;
+      const heroId = btn.dataset.deleteHero;
+      if (pendingDeleteHeroId === heroId) {
+        deleteHeroById(heroId);
+      } else {
+        pendingDeleteHeroId = heroId;
+        renderDeleteHeroesList();
+        showToast('Tap Confirm again to delete hero');
+      }
+    });
+
+    document.getElementById('addHeroBtn').addEventListener('click', () => {
+      const name = document.getElementById('newHeroNameInput').value.trim();
+      const role = document.getElementById('newHeroRoleSelect').value;
+      if (!name) return;
+      const id = 'custom_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString(36);
+      const ch = { id, name, role, c1: '#38bdf8', c2: '#1e1b4b', tag: name.slice(0, 3).toUpperCase() };
+      deletedHeroIds = deletedHeroIds.filter(x => x !== id);
+      safeSave(STORAGE_KEY_DELETED_HEROES, deletedHeroIds);
+      customHeroes.push(ch);
+      customHeroes.sort((a, b) => a.name.localeCompare(b.name));
+      ROSTER.push(ch);
+      ROSTER.sort((a, b) => a.name.localeCompare(b.name));
+      safeSave(STORAGE_KEY_CUSTOM_HEROES, customHeroes);
+      document.getElementById('newHeroNameInput').value = '';
+      renderCustomHeroes();
+      renderDeleteHeroesList();
+      updateHeader();
+      renderGrid();
+      showToast(`${name} added in alphabetical order`);
+    });
+    document.getElementById('customHeroesList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-del-custom]');
+      if (!btn) return;
+      const id = btn.dataset.delCustom;
+      deleteHeroById(id);
+    });
+
+    document.getElementById('resetStatsBtn').addEventListener('click', () => {
+      stats = {};
+      matchHistory = [];
+      safeSave(STORAGE_KEY_STATS, stats);
+      safeSave(STORAGE_KEY_HISTORY, matchHistory);
+      updateDashboard();
+      renderGrid();
+      showToast('Stats reset (images & skins kept)');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ seasonLabel, customHeroes, deletedHeroIds, profile, rankShields, favorites, matchHistory, showcaseMode, roleImages, stats, images, skins })], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `marvel-rivals-tracker-backup.json`;
+      a.click();
+    });
+    document.getElementById('importJsonBtn').addEventListener('click', () => document.getElementById('importJsonInput').click());
+    document.getElementById('importJsonInput').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const d = JSON.parse(ev.target.result);
+          if (d.stats) { stats = d.stats; safeSave(STORAGE_KEY_STATS, stats); }
+          if (d.images) { images = d.images; safeSave(STORAGE_KEY_IMAGES, images); }
+          if (d.skins) { skins = d.skins; safeSave(STORAGE_KEY_SKINS, skins); }
+          if (d.profile) { profile = { ...profile, ...d.profile }; safeSave(STORAGE_KEY_PROFILE, profile); }
+          if (d.rankShields) { rankShields = { ...rankShields, ...d.rankShields }; safeSave(STORAGE_KEY_RANK_SHIELDS, rankShields); }
+          if (d.favorites) { favorites = d.favorites; safeSave(STORAGE_KEY_FAVORITES, favorites); }
+          if (d.matchHistory) { matchHistory = d.matchHistory; safeSave(STORAGE_KEY_HISTORY, matchHistory); }
+          if (d.seasonLabel) { seasonLabel = d.seasonLabel; localStorage.setItem(STORAGE_KEY_SEASON, seasonLabel); }
+          if (d.showcaseMode) { showcaseMode = d.showcaseMode; localStorage.setItem(STORAGE_KEY_SHOWCASE_MODE, showcaseMode); }
+          if (d.roleImages) { roleImages = { ...roleImages, ...d.roleImages }; safeSave(STORAGE_KEY_ROLE_IMAGES, roleImages); }
+          if (Array.isArray(d.deletedHeroIds)) { deletedHeroIds = d.deletedHeroIds; safeSave(STORAGE_KEY_DELETED_HEROES, deletedHeroIds); }
+          if (Array.isArray(d.customHeroes)) { customHeroes = d.customHeroes; safeSave(STORAGE_KEY_CUSTOM_HEROES, customHeroes); }
+          loadAll();
+          updateHeader();
+          updateDashboard();
+          renderRoleFilters();
+          renderGrid();
+          showToast('Backup restored!');
+        } catch (err) { showToast('Invalid backup file'); }
+      };
+      r.readAsText(f);
+      e.target.value = '';
+    });
+
+    // Filters & search
+    document.getElementById('roleFilters').addEventListener('click', e => {
+      const btn = e.target.closest('[data-role]');
+      if (!btn) return;
+      activeRole = btn.dataset.role;
+      renderRoleFilters();
+      renderGrid();
+    });
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+      renderGrid();
+    });
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      searchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderGrid();
+    });
+    document.getElementById('sortSelect').addEventListener('change', e => { sortBy = e.target.value; renderGrid(); });
+    document.getElementById('playedOnlyBtn').addEventListener('click', () => {
+      playedOnly = !playedOnly;
+      document.getElementById('playedOnlyDot').className = `w-2 h-2 rounded-full ${playedOnly ? 'bg-sky-400' : 'bg-slate-500'}`;
+      renderGrid();
+    });
+    document.getElementById('favoritesOnlyBtn').addEventListener('click', () => {
+      favoritesOnly = !favoritesOnly;
+      document.getElementById('favoritesOnlyDot').className = `w-2 h-2 rounded-full ${favoritesOnly ? 'bg-amber-400' : 'bg-slate-500'}`;
+      renderGrid();
+    });
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      activeRole = 'All'; searchQuery = ''; playedOnly = false; favoritesOnly = false;
+      document.getElementById('searchInput').value = '';
+      renderRoleFilters(); renderGrid();
+    });
+
+    loadAll();
+    updateHeader();
+    updateDashboard();
+    renderRoleFilters();
+    renderGrid();
+  </script>
+</body>
+</html>
